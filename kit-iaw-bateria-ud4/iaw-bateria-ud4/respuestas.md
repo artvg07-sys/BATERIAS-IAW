@@ -1,14 +1,6 @@
-# Explícalo con tus palabras
-
-Cuando tengas el comprobador en verde, contesta aquí sin mirar los apuntes (2–4 líneas cada una).
-Es lo que te preguntarán en la defensa de la práctica.
-
-1. ¿Qué pasa si a Nginx le falta el bloque `location ~ \.php$`? ¿Por qué es peligroso?
-
-2. ¿Para qué sirve `try_files $uri =404;` dentro del bloque de PHP? ¿Qué hace Nginx con un `.php` que no existe, con él y sin él?
-
-3. En `pedido.php`, ¿por qué el XSS se arregla al **imprimir** (con `e()`) y no al leer el formulario?
-
-4. ¿Por qué en producción `display_errors` va a `Off`, pero `log_errors` a `On`? ¿Qué aprendería un atacante de un error en pantalla?
-
-5. Explica de dónde sale tu `pm.max_children`. ¿Qué pasa si te quedas corto? ¿Y si te pasas?
+# UD4 · Respuestas
+1. Sin el location de PHP, Nginx puede entregar el código fuente como un fichero estático, exponiendo lógica y posibles credenciales.
+2. try_files verifica la existencia del script antes de enviarlo por FastCGI; sin él, PHP-FPM puede responder File not found.
+3. e() aplica htmlspecialchars al imprimir. Los datos se conservan y los caracteres especiales dejan de interpretarse como HTML.
+4. display_errors Off evita exponer rutas y detalles internos; log_errors On permite al administrador diagnosticar mediante los logs.
+5. (512-112)/40 = 10 workers. Pocos workers generan colas; demasiados pueden agotar la memoria.
