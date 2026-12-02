@@ -1,14 +1,6 @@
-# Explícalo con tus palabras
-
-Cuando tengas el comprobador en verde, contesta aquí sin mirar los apuntes (2–4 líneas cada una).
-Es lo que te preguntarán en la defensa de la práctica.
-
-1. ¿Por qué después de cambiar `app.py` hay que reiniciar la app, y con PHP no hacía falta?
-
-2. ¿Qué hace `try_files $uri @app;`? ¿Quién sirve `estilo.css` y quién la portada?
-
-3. ¿Para qué sirven `X-Forwarded-For` y `X-Forwarded-Proto`? ¿Qué cree la app si faltan?
-
-4. La cookie de sesión se puede leer con `base64 -d`. Entonces, ¿por qué no se puede falsificar? ¿Qué pasa si la `SECRET_KEY` está escrita en el código y el código está en GitHub?
-
-5. ¿Por qué en el servidor `FLASK_DEBUG` va a 0? ¿Dónde miras el error entonces?
+# UD5 · Respuestas
+1. Gunicorn carga app.py al iniciar cada worker y lo mantiene en memoria. PHP-FPM suele ejecutar el script por petición; la configuración y ciertas cachés requieren recarga.
+2. try_files busca el fichero estático; si no existe, usa @app. Nginx sirve estilo.css y Gunicorn/Flask genera la portada.
+3. X-Forwarded-For transmite la IP y X-Forwarded-Proto el esquema original. ProxyFix confía en un proxy; sin estas cabeceras la app vería el proxy y HTTP.
+4. Flask firma las cookies, no las cifra. Sin la llave no se puede generar una firma válida; publicar la llave permite falsificarlas. Debe ser local y rotarse si se filtra.
+5. FLASK_DEBUG=0 impide exponer trazas y depurador. Consultamos logs/gunicorn-errores.log o docker compose logs app.
