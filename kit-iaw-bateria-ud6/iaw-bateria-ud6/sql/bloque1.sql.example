@@ -1,0 +1,12 @@
+-- UD6 1.2 a 1.4. preparar-local.sh genera bloque1.sql con una clave local.
+USE inventario;
+DROP USER IF EXISTS 'inv_web'@'%';
+CREATE USER 'inv_web'@'%' IDENTIFIED BY '__DB_PASS__';
+GRANT SELECT, INSERT, UPDATE ON inventario.* TO 'inv_web'@'%';
+CREATE TABLE IF NOT EXISTS incidencias (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    equipo_id INT NOT NULL,
+    descripcion VARCHAR(200) NOT NULL,
+    fecha DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+DROP USER IF EXISTS 'root'@'%';

@@ -13,6 +13,7 @@ app.json.ensure_ascii = False          # las tildes, tal cual en el JSON
 def conectar():
     return pymysql.connect(
         host=os.environ["DB_HOST"], database=os.environ["DB_NAME"],
+        user=os.environ["DB_USER"], password=os.environ["DB_PASS"],
         charset="utf8mb4", cursorclass=pymysql.cursors.DictCursor,   # cada fila, un diccionario
     )
 
@@ -50,7 +51,7 @@ def buscar():
     # ⚠️ ASÍ VIENE: el texto del usuario se pega dentro del SQL (f-string) → inyección SQL.
     # ✍️ 3.2 Como en equipo(), justo encima: %s en el SQL y el dato aparte, en una tupla.
     with conectar() as c, c.cursor() as cur:
-        cur.execute(f"SELECT codigo, tipo, aula, estado FROM equipos WHERE aula = '{aula}' ORDER BY codigo")
+        cur.execute("SELECT codigo, tipo, aula, estado FROM equipos WHERE aula = %s ORDER BY codigo", (aula,))
         return jsonify(cur.fetchall())
 
 
@@ -67,4 +68,25 @@ def incidencias():
     #        - si todo está bien: INSERT con %s, c.commit() y {"id": cur.lastrowid}, 201
     #
     # Todo con consultas preparadas: la descripción la escribe cualquiera.
-    return jsonify({"error": "Sin hacer todavía"}), 501
+    with conectar() as c, c.cursor() as cur:
+        if request.method == "GET":
+            cur.execute("SELECT id, equipo_id, descripcion FROM incidencias ORDER BY id DESC")
+            return jsonify(cur.fetchall())
+
+        datos = request.get_json(silent=True)
+        if not isinstance(datos, dict):
+            return jsonify({"error": "JSON no válido"}), 422
+        descripcion = datos.get("descripcion", "")
+        equipo_id = datos.get("equipo_id")
+        if not isinstance(descripcion, str) or not descripcion.strip() or len(descripcion) > 200:
+            return jsonify({"error": "La descripción debe tener entre 1 y 200 caracteres"}), 422
+        if type(equipo_id) is not int:
+            return jsonify({"error": "Equipo no válido"}), 422
+        cur.execute("SELECT id FROM equipos WHERE id = %s", (equipo_id,))
+        if cur.fetchone() is None:
+            return jsonify({"error": "No existe ese equipo"}), 422
+        cur.execute("INSERT INTO incidencias (equipo_id, descripcion) VALUES (%s, %s)",
+                    (equipo_id, descripcion))
+        nuevo_id = cur.lastrowid
+        c.commit()
+        return jsonify({"id": nuevo_id}), 201

@@ -3,3 +3,6 @@ logs/*
 copias/*
 !copias/.gitkeep
 __pycache__/
+
+/sql/bloque1.sql
+/servidor/inventario.env
